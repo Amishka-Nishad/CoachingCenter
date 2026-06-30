@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElevateIQ Coaching Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2eb;
+    --bg2: #edeae0;
+    --card: #fff;
+    --text: #1a1a2e;
+    --text2: #555;
+    --accent: #c8522a;
+    --accent2: #e8a87c;
+    --gold: #d4a843;
+    --dark: #1a1a2e;
+    --border: #d4cfc4;
+    --shadow: 0 4px 32px rgba(26,26,46,0.10);
+    --radius: 18px;
+    --nav-h: 72px;
+  }
+  [data-theme="dark"] {
+    --bg: #12121e;
+    --bg2: #1a1a2e;
+    --card: #1e1e30;
+    --text: #f0ede6;
+    --text2: #a0a0b8;
+    --border: #2a2a3e;
+    --shadow: 0 4px 32px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    height: var(--nav-h); display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw; background: var(--bg); border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  nav.scrolled { box-shadow: var(--shadow); }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--accent); letter-spacing: -1px; text-decoration: none; }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--text); font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+  .nav-actions { display: flex; gap: 1rem; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.4rem; border-radius: 999px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.92rem; cursor: pointer; transition: all 0.25s; text-decoration: none; border: 2px solid transparent; }
+  .btn-outline { border-color: var(--accent); color: var(--accent); background: transparent; }
+  .btn-outline:hover { background: var(--accent); color: #fff; }
+  .btn-solid { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-solid:hover { background: #a83e1a; border-color: #a83e1a; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,82,42,0.3); }
+  .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .btn-gold:hover { background: #b88a30; transform: translateY(-1px); }
+  #theme-toggle { background: none; border: none; cursor: pointer; font-size: 1.3rem; color: var(--text); padding: 0.3rem; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 0.3rem; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+
+  /* PAGES */
+  .page { display: none; padding-top: var(--nav-h); min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* HOME */
+  .hero {
+    min-height: calc(100vh - var(--nav-h)); display: flex; align-items: center;
+    padding: 5vw; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 100%);
+  }
+  .hero::before {
+    content: ''; position: absolute; right: -10%; top: -10%; width: 70%; height: 120%;
+    background: radial-gradient(ellipse at center, rgba(200,82,42,0.08) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  .hero-content { max-width: 600px; z-index: 1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(200,82,42,0.1); color: var(--accent); border: 1px solid rgba(200,82,42,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1.5rem; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 900; line-height: 1.1; margin-bottom: 1rem; }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p { font-size: 1.1rem; color: var(--text2); line-height: 1.7; margin-bottom: 2rem; max-width: 480px; }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero-img { position: absolute; right: 5%; top: 50%; transform: translateY(-50%); width: 42%; max-width: 520px; pointer-events: none; }
+  .hero-img svg { width: 100%; height: auto; }
+  .stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--border); border-top: 1px solid var(--border); }
+  .stat { background: var(--bg); text-align: center; padding: 2rem 1rem; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: var(--accent); display: block; }
+  .stat-label { font-size: 0.85rem; color: var(--text2); font-weight: 500; margin-top: 0.25rem; }
+
+  /* SECTIONS */
+  section { padding: 5rem 5vw; }
+  .section-header { text-align: center; margin-bottom: 3.5rem; }
+  .section-tag { display: inline-block; background: rgba(200,82,42,0.1); color: var(--accent); border-radius: 999px; padding: 0.3rem 1rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 900; }
+  .section-header p { color: var(--text2); max-width: 520px; margin: 0.8rem auto 0; line-height: 1.7; }
+
+  /* COURSES CARDS */
+  .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+  .course-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 2rem; position: relative; overflow: hidden; transition: all 0.3s; cursor: pointer;
+  }
+  .course-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--gold)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+  .course-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .course-card:hover::before { transform: scaleX(1); }
+  .course-icon { width: 52px; height: 52px; border-radius: 14px; background: rgba(200,82,42,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.2rem; }
+  .course-card h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .course-card p { font-size: 0.88rem; color: var(--text2); line-height: 1.6; margin-bottom: 1.2rem; }
+  .course-meta { display: flex; gap: 1rem; }
+  .course-tag { font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 999px; }
+  .tag-duration { background: rgba(212,168,67,0.15); color: var(--gold); }
+  .tag-fee { background: rgba(200,82,42,0.1); color: var(--accent); }
+
+  /* HIGHLIGHTS */
+  .highlights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .highlight-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; text-align: center; transition: all 0.3s; }
+  .highlight-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .hl-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .highlight-card h3 { font-family: 'Playfair Display', serif; font-weight: 700; margin-bottom: 0.5rem; }
+  .highlight-card p { font-size: 0.88rem; color: var(--text2); line-height: 1.6; }
+
+  /* ABOUT */
+  .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; }
+  .about-visual { position: relative; }
+  .about-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; }
+  .about-card h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; margin-bottom: 1rem; }
+  .about-card p { color: var(--text2); line-height: 1.8; margin-bottom: 1rem; }
+  .mv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  .mv-item { background: rgba(200,82,42,0.06); border: 1px solid rgba(200,82,42,0.15); border-radius: 12px; padding: 1.2rem; }
+  .mv-item h4 { font-weight: 700; color: var(--accent); margin-bottom: 0.4rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .mv-item p { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+  .faculty-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .faculty-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; text-align: center; transition: all 0.3s; }
+  .faculty-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .faculty-avatar { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 1rem; background: linear-gradient(135deg, var(--accent), var(--gold)); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #fff; font-weight: 900; font-family: 'Playfair Display', serif; }
+  .faculty-card h3 { font-weight: 700; margin-bottom: 0.25rem; }
+  .faculty-card p { font-size: 0.82rem; color: var(--text2); }
+  .faculty-subject { display: inline-block; background: rgba(200,82,42,0.1); color: var(--accent); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.75rem; font-weight: 600; margin-top: 0.5rem; }
+
+  /* FORMS */
+  .form-container { max-width: 520px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem; }
+  .form-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; margin-bottom: 0.4rem; }
+  .form-subtitle { color: var(--text2); font-size: 0.9rem; margin-bottom: 2rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text); }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.92rem; background: var(--bg); color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,82,42,0.1); }
+  .form-group input.error { border-color: #e74c3c; }
+  .field-error { font-size: 0.78rem; color: #e74c3c; margin-top: 0.3rem; display: none; }
+  .field-error.show { display: block; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-link { text-align: center; margin-top: 1.2rem; font-size: 0.88rem; color: var(--text2); }
+  .form-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .form-link a:hover { text-decoration: underline; }
+  .form-divider { text-align: center; color: var(--text2); font-size: 0.82rem; margin: 1rem 0; }
+  .alert { padding: 0.8rem 1rem; border-radius: 10px; font-size: 0.88rem; margin-bottom: 1rem; display: none; }
+  .alert.show { display: block; }
+  .alert-success { background: rgba(39,174,96,0.1); border: 1px solid rgba(39,174,96,0.3); color: #1d8348; }
+  .alert-error { background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3); color: #c0392b; }
+
+  /* CONTACT */
+  .contact-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; }
+  .contact-info h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .contact-item { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.5rem; }
+  .contact-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(200,82,42,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .contact-item h4 { font-weight: 700; margin-bottom: 0.2rem; font-size: 0.9rem; }
+  .contact-item p { font-size: 0.88rem; color: var(--text2); line-height: 1.5; }
+  .map-placeholder { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); height: 220px; display: flex; align-items: center; justify-content: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text2); overflow: hidden; }
+  .map-placeholder iframe { width: 100%; height: 100%; border: none; border-radius: var(--radius); }
+
+  /* DASHBOARD */
+  .dashboard { padding: 3rem 5vw; }
+  .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2.5rem; }
+  .dash-welcome h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; }
+  .dash-welcome p { color: var(--text2); font-size: 0.9rem; margin-top: 0.3rem; }
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+  .dash-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+  .dash-card.accent { background: linear-gradient(135deg, var(--accent), #a83e1a); color: #fff; border-color: transparent; }
+  .dash-card.accent h4, .dash-card.accent p { color: rgba(255,255,255,0.9); }
+  .dash-card h4 { font-weight: 700; margin-bottom: 0.5rem; }
+  .dash-card p { font-size: 0.88rem; color: var(--text2); }
+  .dash-num { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; }
+  .profile-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; }
+  .profile-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--gold)); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff; font-weight: 900; font-family: 'Playfair Display', serif; }
+  .profile-info h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; }
+  .profile-info p { color: var(--text2); font-size: 0.88rem; }
+  .profile-details { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .profile-field { background: var(--bg2); border-radius: 10px; padding: 1rem; }
+  .profile-field label { font-size: 0.75rem; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .profile-field p { font-weight: 600; margin-top: 0.2rem; }
+
+  /* FOOTER */
+  footer { background: var(--dark); color: rgba(255,255,255,0.85); padding: 4rem 5vw 2rem; }
+  [data-theme="dark"] footer { background: #0a0a14; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2.5rem; margin-bottom: 2.5rem; }
+  .footer-brand .nav-logo { color: #fff; }
+  .footer-brand p { font-size: 0.88rem; color: rgba(255,255,255,0.6); line-height: 1.7; margin-top: 0.8rem; }
+  .footer-col h4 { font-weight: 700; margin-bottom: 1rem; font-size: 0.9rem; color: #fff; }
+  .footer-col a { display: block; font-size: 0.85rem; color: rgba(255,255,255,0.6); text-decoration: none; margin-bottom: 0.5rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--accent); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: rgba(255,255,255,0.4); }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--dark); color: #fff; padding: 1rem 1.5rem; border-radius: 12px; font-size: 0.9rem; font-weight: 500; box-shadow: 0 8px 32px rgba(0,0,0,0.2); z-index: 9999; transform: translateY(120%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); max-width: 320px; }
+  .toast.show { transform: translateY(0); }
+  .toast.success { border-left: 4px solid #2ecc71; }
+  .toast.error { border-left: 4px solid #e74c3c; }
+
+  /* MOBILE NAV */
+  .mobile-menu { display: none; position: fixed; top: var(--nav-h); left: 0; right: 0; background: var(--bg); border-bottom: 1px solid var(--border); padding: 1.5rem 5vw; z-index: 999; flex-direction: column; gap: 1rem; }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a { text-decoration: none; color: var(--text); font-weight: 500; font-size: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .nav-links, .nav-actions .btn { display: none; }
+    .hamburger { display: flex; }
+    .hero-img { display: none; }
+    .hero { padding: 3rem 5vw; min-height: auto; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .about-layout, .contact-layout { grid-template-columns: 1fr; }
+    .highlights-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .highlights-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .profile-details { grid-template-columns: 1fr; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes float { 0%,100% { transform: translateY(-50%); } 50% { transform: translateY(calc(-50% - 12px)); } }
+  .hero-img { animation: float 4s ease-in-out infinite; }
+  .page.active { animation: fadeIn 0.4s ease; }
+  .hero-content > * { animation: fadeUp 0.6s ease both; }
+  .hero-content > *:nth-child(1) { animation-delay: 0.1s; }
+  .hero-content > *:nth-child(2) { animation-delay: 0.2s; }
+  .hero-content > *:nth-child(3) { animation-delay: 0.3s; }
+  .hero-content > *:nth-child(4) { animation-delay: 0.4s; }
+
+  /* LOADER */
+  .btn-loading { position: relative; pointer-events: none; }
+  .btn-loading::after { content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.5); border-top-color: #fff; border-radius: 50%; right: 12px; animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Password strength */
+  .strength-bar { height: 4px; border-radius: 4px; background: var(--border); margin-top: 0.4rem; overflow: hidden; }
+  .strength-fill { height: 100%; border-radius: 4px; transition: all 0.3s; width: 0; }
+  .strength-weak { background: #e74c3c; width: 33%; }
+  .strength-medium { background: var(--gold); width: 66%; }
+  .strength-strong { background: #2ecc71; width: 100%; }
+  .strength-label { font-size: 0.75rem; color: var(--text2); margin-top: 0.25rem; }
+
+  /* ADMIN */
+  .admin-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+  .admin-tab { padding: 0.6rem 1.2rem; border-radius: 999px; border: 2px solid var(--border); background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.88rem; color: var(--text); transition: all 0.2s; }
+  .admin-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .data-table th { background: var(--bg2); padding: 0.75rem 1rem; text-align: left; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); }
+  .data-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .data-table tbody tr:hover { background: var(--bg2); }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .badge-active { background: rgba(46,204,113,0.15); color: #1d8348; }
+  .badge-pending { background: rgba(212,168,67,0.15); color: #a07820; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo" onclick="showPage('home')">Elevate<span>IQ</span></a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')" class="active" data-page="home">Home</a></li>
+    <li><a href="#" onclick="showPage('about')" data-page="about">About Us</a></li>
+    <li><a href="#" onclick="showPage('courses')" data-page="courses">Courses</a></li>
+    <li><a href="#" onclick="showPage('contact')" data-page="contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+    <a href="#" class="btn btn-outline" onclick="showPage('login')" id="nav-login">Login</a>
+    <a href="#" class="btn btn-solid" onclick="showPage('signup')" id="nav-signup">Enroll Now</a>
+    <a href="#" class="btn btn-gold" onclick="showPage('dashboard')" id="nav-dashboard" style="display:none">Dashboard</a>
+    <a href="#" class="btn btn-outline" onclick="logout()" id="nav-logout" style="display:none">Logout</a>
+    <button class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="showPage('home');closeMobile()">🏠 Home</a>
+  <a href="#" onclick="showPage('about');closeMobile()">📖 About Us</a>
+  <a href="#" onclick="showPage('courses');closeMobile()">📚 Courses</a>
+  <a href="#" onclick="showPage('contact');closeMobile()">📞 Contact</a>
+  <a href="#" onclick="showPage('login');closeMobile()" id="mob-login">🔐 Login</a>
+  <a href="#" onclick="showPage('signup');closeMobile()" id="mob-signup">✍️ Enroll Now</a>
+  <a href="#" onclick="showPage('dashboard');closeMobile()" id="mob-dash" style="display:none">📊 Dashboard</a>
+  <a href="#" onclick="logout();closeMobile()" id="mob-logout" style="display:none">🚪 Logout</a>
+</div>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🏆 #1 Ranked Coaching in the Region</div>
+      <h1>Unlock Your <em>Government Job</em> Dream</h1>
+      <p>India's most trusted competitive exam coaching. Expert faculty, proven strategies, and personalised mentorship to crack SSC, Banking, Railway, and more.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-solid" onclick="showPage('signup')">✍️ Enroll Now</a>
+        <a href="#" class="btn btn-outline" onclick="showPage('contact')">📞 Contact Us</a>
+      </div>
+    </div>
+    <div class="hero-img">
+      <svg viewBox="0 0 420 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="30" y="40" width="360" height="280" rx="24" fill="rgba(200,82,42,0.08)" stroke="rgba(200,82,42,0.2)" stroke-width="1.5"/>
+        <rect x="60" y="70" width="300" height="180" rx="14" fill="rgba(200,82,42,0.06)" stroke="rgba(200,82,42,0.15)" stroke-width="1"/>
+        <rect x="80" y="90" width="120" height="8" rx="4" fill="rgba(200,82,42,0.5)"/>
+        <rect x="80" y="108" width="200" height="6" rx="3" fill="rgba(200,82,42,0.2)"/>
+        <rect x="80" y="124" width="160" height="6" rx="3" fill="rgba(200,82,42,0.15)"/>
+        <rect x="80" y="155" width="240" height="60" rx="10" fill="rgba(212,168,67,0.1)" stroke="rgba(212,168,67,0.3)" stroke-width="1"/>
+        <rect x="95" y="170" width="80" height="6" rx="3" fill="rgba(212,168,67,0.6)"/>
+        <rect x="95" y="185" width="120" height="5" rx="3" fill="rgba(212,168,67,0.3)"/>
+        <rect x="95" y="198" width="100" height="5" rx="3" fill="rgba(212,168,67,0.2)"/>
+        <circle cx="330" cy="300" r="50" fill="rgba(200,82,42,0.12)" stroke="rgba(200,82,42,0.25)" stroke-width="1.5"/>
+        <text x="330" y="308" text-anchor="middle" font-size="28" fill="rgba(200,82,42,0.7)">🎓</text>
+        <circle cx="60" cy="300" r="35" fill="rgba(212,168,67,0.12)" stroke="rgba(212,168,67,0.25)" stroke-width="1"/>
+        <text x="60" y="308" text-anchor="middle" font-size="20" fill="rgba(212,168,67,0.8)">📚</text>
+        <circle cx="380" cy="80" r="25" fill="rgba(200,82,42,0.1)"/>
+        <text x="380" y="88" text-anchor="middle" font-size="16" fill="rgba(200,82,42,0.7)">⭐</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stat"><span class="stat-num">15,000+</span><div class="stat-label">Students Enrolled</div></div>
+    <div class="stat"><span class="stat-num">98%</span><div class="stat-label">Selection Rate</div></div>
+    <div class="stat"><span class="stat-num">50+</span><div class="stat-label">Expert Faculty</div></div>
+    <div class="stat"><span class="stat-num">12 Yrs</span><div class="stat-label">Of Excellence</div></div>
+  </div>
+
+  <!-- COURSES OVERVIEW -->
+  <section>
+    <div class="section-header">
+      <div class="section-tag">Our Programs</div>
+      <h2>Popular Courses</h2>
+      <p>Comprehensive preparation for all major government competitive exams with structured curriculum and expert guidance.</p>
+    </div>
+    <div class="courses-grid">
+      <div class="course-card" onclick="showPage('courses')">
+        <div class="course-icon">🏦</div>
+        <h3>Banking Exams</h3>
+        <p>IBPS PO, SBI PO, Clerk, RRB — complete preparation with mock tests and sectional practice.</p>
+        <div class="course-meta"><span class="course-tag tag-duration">12 Months</span><span class="course-tag tag-fee">₹18,000</span></div>
+      </div>
+      <div class="course-card" onclick="showPage('courses')">
+        <div class="course-icon">🏛️</div>
+        <h3>SSC Exams</h3>
+        <p>SSC CGL, CHSL, MTS, GD — structured batches with previous year paper analysis.</p>
+        <div class="course-meta"><span class="course-tag tag-duration">10 Months</span><span class="course-tag tag-fee">₹15,000</span></div>
+      </div>
+      <div class="course-card" onclick="showPage('courses')">
+        <div class="course-icon">🚂</div>
+        <h3>Railway Exams</h3>
+        <p>RRB NTPC, Group D, ALP — technical + non-technical tracks with bilingual medium.</p>
+        <div class="course-meta"><span class="course-tag tag-duration">8 Months</span><span class="course-tag tag-fee">₹12,000</span></div>
+      </div>
+      <div class="course-card" onclick="showPage('courses')">
+        <div class="course-icon">🏅</div>
+        <h3>Defence Exams</h3>
+        <p>NDA, CDS, AFCAT — physical + written combined preparation with ex-army faculty.</p>
+        <div class="course-meta"><span class="course-tag tag-duration">6 Months</span><span class="course-tag tag-fee">₹14,000</span></div>
+      </div>
+      <div class="course-card" onclick="showPage('courses')">
+        <div class="course-icon">🏫</div>
+        <h3>Teaching Exams</h3>
+        <p>CTET, TET, SUPER TET — complete pedagogy and subject-matter preparation.</p>
+        <div class="course-meta"><span class="course-tag tag-duration">6 Months</span><span class="course-tag tag-fee">₹10,000</span></div>
+      </div>
+      <div class="course-card" onclick="showPage('courses')">
+        <div class="course-icon">🌐</div>
+        <h3>State PSC</h3>
+        <p>UPPSC, BPSC, MPPSC — state-specific syllabus with vernacular language support.</p>
+        <div class="course-meta"><span class="course-tag tag-duration">18 Months</span><span class="course-tag tag-fee">₹22,000</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HIGHLIGHTS -->
+  <section style="background: var(--bg2);">
+    <div class="section-header">
+      <div class="section-tag">Why ElevateIQ</div>
+      <h2>What Makes Us Different</h2>
+    </div>
+    <div class="highlights-grid">
+      <div class="highlight-card"><div class="hl-icon">🎯</div><h3>Proven Results</h3><p>Over 3,500 selections in government jobs in 2024 alone. Our structured approach delivers consistent success.</p></div>
+      <div class="highlight-card"><div class="hl-icon">👨‍🏫</div><h3>Expert Faculty</h3><p>All faculty are ex-bank officers, IAS/IPS officers, or subject matter experts with 10+ years experience.</p></div>
+      <div class="highlight-card"><div class="hl-icon">📱</div><h3>Online + Offline</h3><p>Flexible hybrid mode — attend live classes or access recorded sessions 24/7 from anywhere.</p></div>
+      <div class="highlight-card"><div class="hl-icon">📝</div><h3>Daily Mock Tests</h3><p>AI-powered adaptive testing with detailed performance analytics and sectional weakness reports.</p></div>
+      <div class="highlight-card"><div class="hl-icon">💬</div><h3>Personal Mentoring</h3><p>Weekly one-on-one doubt sessions and study plan reviews with dedicated mentors.</p></div>
+      <div class="highlight-card"><div class="hl-icon">💰</div><h3>Affordable Fees</h3><p>EMI options, scholarships for toppers, and free repeat batches if you don't clear in the first attempt.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== ABOUT PAGE ===================== -->
+<div class="page" id="page-about">
+  <section>
+    <div class="section-header">
+      <div class="section-tag">Our Story</div>
+      <h2>About ElevateIQ</h2>
+    </div>
+    <div class="about-layout">
+      <div class="about-card">
+        <h2>Shaping India's Future Leaders Since 2013</h2>
+        <p>ElevateIQ Coaching Centre was founded by a group of IAS officers and banking professionals with a singular mission: to make quality competitive exam preparation accessible to every aspirant across India.</p>
+        <p>Starting from a single room with 12 students in Varanasi, we have grown into a pan-India institution with 15,000+ successful selections, 50+ expert faculty, and state-of-the-art learning infrastructure.</p>
+        <div class="mv-grid">
+          <div class="mv-item"><h4>🎯 Our Mission</h4><p>Democratise competitive exam preparation with world-class teaching, affordable fees, and proven methodologies.</p></div>
+          <div class="mv-item"><h4>🌟 Our Vision</h4><p>To be India's most trusted name in government job preparation, producing 10,000+ selections every year by 2027.</p></div>
+          <div class="mv-item"><h4>💡 Our Values</h4><p>Integrity, Excellence, Inclusivity, Innovation — embedded in every class, test, and mentoring session.</p></div>
+          <div class="mv-item"><h4>🏆 Our Promise</h4><p>Free repeat batch if you don't clear your target exam. We succeed only when you do.</p></div>
+        </div>
+      </div>
+      <div class="about-visual">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;text-align:center;">
+          <div style="font-size:4rem;margin-bottom:1rem;">🏛️</div>
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;margin-bottom:1rem;">ElevateIQ Coaching Centre</h3>
+          <p style="color:var(--text2);font-size:0.88rem;line-height:1.7;">Established 2013 · Varanasi, UP<br>15,000+ Selections · 50+ Faculty</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem;">
+            <div style="background:var(--bg2);border-radius:12px;padding:1rem;"><div style="font-size:1.8rem;font-family:'Playfair Display',serif;font-weight:900;color:var(--accent);">98%</div><div style="font-size:0.8rem;color:var(--text2);">Success Rate</div></div>
+            <div style="background:var(--bg2);border-radius:12px;padding:1rem;"><div style="font-size:1.8rem;font-family:'Playfair Display',serif;font-weight:900;color:var(--gold);">4.9★</div><div style="font-size:0.8rem;color:var(--text2);">Google Rating</div></div>
+            <div style="background:var(--bg2);border-radius:12px;padding:1rem;"><div style="font-size:1.8rem;font-family:'Playfair Display',serif;font-weight:900;color:var(--accent);">12+</div><div style="font-size:0.8rem;color:var(--text2);">Years Active</div></div>
+            <div style="background:var(--bg2);border-radius:12px;padding:1rem;"><div style="font-size:1.8rem;font-family:'Playfair Display',serif;font-weight:900;color:var(--gold);">6</div><div style="font-size:0.8rem;color:var(--text2);">Exam Categories</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- FACULTY -->
+    <div class="section-header" style="margin-top:4rem;"><div class="section-tag">Meet Our Team</div><h2>Expert Faculty</h2></div>
+    <div class="faculty-grid">
+      <div class="faculty-card"><div class="faculty-avatar">A</div><h3>Dr. Ankit Sharma</h3><p>Former IAS Officer · 15 Yrs Exp</p><span class="faculty-subject">Reasoning & GK</span></div>
+      <div class="faculty-card"><div class="faculty-avatar">P</div><h3>Prof. Priya Verma</h3><p>Ex-SBI Manager · MBA Finance</p><span class="faculty-subject">Quantitative Aptitude</span></div>
+      <div class="faculty-card"><div class="faculty-avatar">R</div><h3>Rakesh Mishra</h3><p>English Literature, M.A., NET</p><span class="faculty-subject">English Language</span></div>
+      <div class="faculty-card"><div class="faculty-avatar">S</div><h3>Sunita Patel</h3><p>Ex-Railway Officer · B.Tech</p><span class="faculty-subject">Technical Subjects</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== COURSES PAGE ===================== -->
+<div class="page" id="page-courses">
+  <section>
+    <div class="section-header">
+      <div class="section-tag">Programs</div>
+      <h2>All Courses</h2>
+      <p>Choose your path to a government job with our expertly designed courses, study materials, and mock test series.</p>
+    </div>
+    <div class="courses-grid">
+      <div class="course-card"><div class="course-icon">🏦</div><h3>Banking Exams</h3><p>IBPS PO/Clerk, SBI PO/Clerk, RRB PO/Clerk, NABARD — complete preparation with live classes, mock tests, current affairs updates, and interview guidance.</p><div class="course-meta"><span class="course-tag tag-duration">12 Months</span><span class="course-tag tag-fee">₹18,000</span></div></div>
+      <div class="course-card"><div class="course-icon">🏛️</div><h3>SSC Exams</h3><p>SSC CGL, CHSL, MTS, Stenographer, GD Constable — tier-wise preparation with previous years papers, topic-wise notes, and weekly revision.</p><div class="course-meta"><span class="course-tag tag-duration">10 Months</span><span class="course-tag tag-fee">₹15,000</span></div></div>
+      <div class="course-card"><div class="course-icon">🚂</div><h3>Railway Exams</h3><p>RRB NTPC, Group D, ALP/Technician, JE — technical and non-technical tracks in both Hindi and English medium.</p><div class="course-meta"><span class="course-tag tag-duration">8 Months</span><span class="course-tag tag-fee">₹12,000</span></div></div>
+      <div class="course-card"><div class="course-icon">🏅</div><h3>Defence Exams</h3><p>NDA, CDS, AFCAT, Territorial Army — physical fitness program + written exam preparation by ex-armed forces faculty.</p><div class="course-meta"><span class="course-tag tag-duration">6 Months</span><span class="course-tag tag-fee">₹14,000</span></div></div>
+      <div class="course-card"><div class="course-icon">🏫</div><h3>Teaching Exams</h3><p>CTET, UPTET, SUPER TET, KVS PRT/TGT — complete pedagogy + subject content preparation with practice teaching sessions.</p><div class="course-meta"><span class="course-tag tag-duration">6 Months</span><span class="course-tag tag-fee">₹10,000</span></div></div>
+      <div class="course-card"><div class="course-icon">🌐</div><h3>State PSC</h3><p>UPPSC, BPSC, MPSC, RPSC — state-specific syllabus with vernacular language support, Optional subject coaching, and interview preparation.</p><div class="course-meta"><span class="course-tag tag-duration">18 Months</span><span class="course-tag tag-fee">₹22,000</span></div></div>
+      <div class="course-card"><div class="course-icon">🔬</div><h3>UPSC CSE</h3><p>IAS/IPS foundation and mains — Prelims + Mains + Interview preparation with answer writing practice and test series.</p><div class="course-meta"><span class="course-tag tag-duration">24 Months</span><span class="course-tag tag-fee">₹35,000</span></div></div>
+      <div class="course-card"><div class="course-icon">⚖️</div><h3>Law & Judiciary</h3><p>UP PCS-J, Civil Judge, Judicial Service — law-specific preparation with mock courts and legal reasoning practice.</p><div class="course-meta"><span class="course-tag tag-duration">12 Months</span><span class="course-tag tag-fee">₹20,000</span></div></div>
+    </div>
+    <div style="text-align:center;margin-top:3rem;">
+      <a href="#" class="btn btn-solid" onclick="showPage('signup')">✍️ Enroll in a Course</a>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== SIGNUP PAGE ===================== -->
+<div class="page" id="page-signup">
+  <section style="min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;">
+    <div class="form-container">
+      <div class="form-title">Create Account</div>
+      <div class="form-subtitle">Join 15,000+ students on the path to success</div>
+      <div class="alert alert-success" id="signup-success">🎉 Account created successfully! Please login.</div>
+      <div class="alert alert-error" id="signup-error"></div>
+      <form id="signupForm" onsubmit="handleSignup(event)" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="s-name" placeholder="Ravi Kumar" required>
+            <div class="field-error" id="err-name">Please enter your full name.</div>
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="s-phone" placeholder="9876543210" required>
+            <div class="field-error" id="err-phone">Enter a valid 10-digit phone number.</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" id="s-email" placeholder="ravi@example.com" required>
+          <div class="field-error" id="err-email">Enter a valid email address.</div>
+        </div>
+        <div class="form-group">
+          <label>Select Course *</label>
+          <select id="s-course" required>
+            <option value="">— Choose your target exam —</option>
+            <option value="banking">Banking Exams (IBPS/SBI)</option>
+            <option value="ssc">SSC Exams (CGL/CHSL)</option>
+            <option value="railway">Railway Exams (NTPC/Group D)</option>
+            <option value="defence">Defence Exams (NDA/CDS)</option>
+            <option value="teaching">Teaching Exams (CTET/TET)</option>
+            <option value="psc">State PSC</option>
+            <option value="upsc">UPSC CSE</option>
+            <option value="judiciary">Law & Judiciary</option>
+          </select>
+          <div class="field-error" id="err-course">Please select a course.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password *</label>
+            <input type="password" id="s-password" placeholder="Min 8 characters" oninput="checkStrength(this.value)" required>
+            <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+            <div class="strength-label" id="strength-label"></div>
+            <div class="field-error" id="err-password">Password must be at least 8 characters.</div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <input type="password" id="s-confirm" placeholder="Repeat password" required>
+            <div class="field-error" id="err-confirm">Passwords do not match.</div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-solid" style="width:100%;justify-content:center;padding:0.85rem;font-size:1rem;" id="signup-btn">Create Account</button>
+      </form>
+      <div class="form-link">Already have an account? <a href="#" onclick="showPage('login')">Login here</a></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div class="page" id="page-login">
+  <section style="min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;">
+    <div class="form-container">
+      <div class="form-title">Welcome Back</div>
+      <div class="form-subtitle">Login to continue your preparation journey</div>
+      <div class="alert alert-error" id="login-error"></div>
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+        <div class="form-group">
+          <label>Email or Phone *</label>
+          <input type="text" id="l-email" placeholder="Email or phone number" required>
+          <div class="field-error" id="err-lemail">Please enter your email or phone.</div>
+        </div>
+        <div class="form-group">
+          <label>Password *</label>
+          <input type="password" id="l-password" placeholder="Your password" required>
+          <div class="field-error" id="err-lpassword">Please enter your password.</div>
+        </div>
+        <div style="text-align:right;margin-bottom:1.2rem;">
+          <a href="#" style="font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;" onclick="showForgot()">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn btn-solid" style="width:100%;justify-content:center;padding:0.85rem;font-size:1rem;" id="login-btn">Login</button>
+      </form>
+      <div class="form-divider">— or try demo —</div>
+      <button class="btn btn-outline" style="width:100%;justify-content:center;" onclick="demoLogin()">🎭 Demo Login (Admin)</button>
+      <div class="form-link" style="margin-top:1rem;">New to ElevateIQ? <a href="#" onclick="showPage('signup')">Create account</a></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== CONTACT PAGE ===================== -->
+<div class="page" id="page-contact">
+  <section>
+    <div class="section-header">
+      <div class="section-tag">Get In Touch</div>
+      <h2>Contact Us</h2>
+      <p>Have questions? Our counselling team is available Monday–Saturday, 9am–7pm.</p>
+    </div>
+    <div class="contact-layout">
+      <div class="contact-info">
+        <h3>Reach Us Directly</h3>
+        <div class="contact-item"><div class="contact-icon">📍</div><div><h4>Address</h4><p>ElevateIQ Coaching Centre<br>12A, Sigra Main Road, Near Lanka Crossing<br>Varanasi, UP – 221010</p></div></div>
+        <div class="contact-item"><div class="contact-icon">📞</div><div><h4>Phone</h4><p>+91 98765 43210<br>+91 80100 12345 (WhatsApp)</p></div></div>
+        <div class="contact-item"><div class="contact-icon">✉️</div><div><h4>Email</h4><p>info@elevateiq.in<br>admissions@elevateiq.in</p></div></div>
+        <div class="contact-item"><div class="contact-icon">⏰</div><div><h4>Working Hours</h4><p>Mon–Sat: 9:00 AM – 7:00 PM<br>Sunday: 10:00 AM – 2:00 PM</p></div></div>
+        <div class="map-placeholder">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14420.024!2d82.9839!3d25.3176!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x398e2db76febcf4f%3A0x68a5a4b8a6a29ab3!2sVaranasi%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1700000000" loading="lazy" allowfullscreen></iframe>
+        </div>
+      </div>
+      <div class="form-container" style="margin:0;box-shadow:none;">
+        <div class="form-title" style="font-size:1.4rem;">Send a Message</div>
+        <div class="form-subtitle">We'll respond within 24 hours.</div>
+        <div class="alert alert-success" id="contact-success">✅ Message sent! We'll contact you soon.</div>
+        <div class="alert alert-error" id="contact-error"></div>
+        <form id="contactForm" onsubmit="handleContact(event)" novalidate>
+          <div class="form-group"><label>Full Name *</label><input type="text" id="c-name" placeholder="Your name" required><div class="field-error" id="err-cname">Please enter your name.</div></div>
+          <div class="form-group"><label>Email *</label><input type="email" id="c-email" placeholder="your@email.com" required><div class="field-error" id="err-cemail">Enter a valid email.</div></div>
+          <div class="form-group"><label>Phone</label><input type="tel" id="c-phone" placeholder="Optional"></div>
+          <div class="form-group"><label>Subject</label><select id="c-subject"><option>Course Inquiry</option><option>Fees & Scholarship</option><option>Schedule & Batches</option><option>Online Classes</option><option>Other</option></select></div>
+          <div class="form-group"><label>Message *</label><textarea id="c-message" rows="4" placeholder="Write your message here..." required style="resize:vertical;"></textarea><div class="field-error" id="err-cmsg">Please enter a message.</div></div>
+          <button type="submit" class="btn btn-solid" style="width:100%;justify-content:center;padding:0.85rem;" id="contact-btn">📤 Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== DASHBOARD PAGE ===================== -->
+<div class="page" id="page-dashboard">
+  <div class="dashboard">
+    <div class="dash-header">
+      <div class="dash-welcome">
+        <h2>Welcome back, <span id="dash-name">Student</span>! 👋</h2>
+        <p id="dash-course-info">Enrolled in: Banking Exams</p>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:center;">
+        <button class="btn btn-outline" onclick="showPage('contact')">📞 Contact Support</button>
+        <button class="btn btn-solid" id="admin-panel-btn" onclick="showPage('admin')" style="display:none">⚙️ Admin Panel</button>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card accent"><div class="dash-num">Day 14</div><h4>Study Streak</h4><p>Keep it up! You're on a roll.</p></div>
+      <div class="dash-card"><div class="dash-num" style="color:var(--accent)">78%</div><h4>Avg Mock Score</h4><p>Last 5 practice tests</p></div>
+      <div class="dash-card"><div class="dash-num" style="color:var(--gold)">23</div><h4>Tests Completed</h4><p>Out of 60 scheduled</p></div>
+      <div class="dash-card"><div class="dash-num" style="color:var(--accent)">4</div><h4>Pending Assignments</h4><p>Due this week</p></div>
+    </div>
+    <div class="profile-section">
+      <div class="profile-header">
+        <div class="profile-avatar" id="dash-avatar">R</div>
+        <div class="profile-info">
+          <h3 id="profile-name">Ravi Kumar</h3>
+          <p id="profile-email">ravi@example.com</p>
+          <span class="badge badge-active">Active Student</span>
+        </div>
+      </div>
+      <div class="profile-details">
+        <div class="profile-field"><label>Email</label><p id="pf-email">ravi@example.com</p></div>
+        <div class="profile-field"><label>Phone</label><p id="pf-phone">9876543210</p></div>
+        <div class="profile-field"><label>Course</label><p id="pf-course">Banking Exams</p></div>
+        <div class="profile-field"><label>Enrolled On</label><p id="pf-date">April 2025</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADMIN PAGE ===================== -->
+<div class="page" id="page-admin">
+  <div class="dashboard">
+    <div class="dash-header">
+      <div class="dash-welcome"><h2>⚙️ Admin Panel</h2><p>Manage students, courses, and messages</p></div>
+      <button class="btn btn-outline" onclick="showPage('dashboard')">← Back to Dashboard</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchTab('students',this)">👤 Students</button>
+      <button class="admin-tab" onclick="switchTab('messages',this)">✉️ Messages</button>
+      <button class="admin-tab" onclick="switchTab('courses-admin',this)">📚 Courses</button>
+    </div>
+    <div id="tab-students" class="admin-content" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:auto;">
+      <table class="data-table" id="students-table"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Course</th><th>Status</th></tr></thead><tbody id="students-tbody"></tbody></table>
+    </div>
+    <div id="tab-messages" class="admin-content" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:auto;">
+      <table class="data-table"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Subject</th><th>Message</th></tr></thead><tbody id="messages-tbody"></tbody></table>
+    </div>
+    <div id="tab-courses-admin" class="admin-content" style="display:none;padding:2rem;">
+      <div class="courses-grid" id="admin-courses"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="main-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="nav-logo">Elevate<span>IQ</span></span>
+      <p>India's most trusted competitive exam coaching centre. 12 years of excellence, 15,000+ selections, 50+ expert faculty.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="#" onclick="showPage('home')">Home</a>
+      <a href="#" onclick="showPage('about')">About Us</a>
+      <a href="#" onclick="showPage('courses')">Courses</a>
+      <a href="#" onclick="showPage('contact')">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Exams</h4>
+      <a href="#" onclick="showPage('courses')">Banking (IBPS/SBI)</a>
+      <a href="#" onclick="showPage('courses')">SSC (CGL/CHSL)</a>
+      <a href="#" onclick="showPage('courses')">Railway (NTPC/GD)</a>
+      <a href="#" onclick="showPage('courses')">UPSC CSE</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="tel:+919876543210">📞 +91 98765 43210</a>
+      <a href="mailto:info@elevateiq.in">✉️ info@elevateiq.in</a>
+      <a href="#">📍 Varanasi, UP</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 ElevateIQ Coaching Centre. All Rights Reserved.</span>
+    <span>Made with ❤️ in India</span>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA STORE (localStorage simulation) =====
+const DB = {
+  users: JSON.parse(localStorage.getItem('eiq_users') || '[]'),
+  messages: JSON.parse(localStorage.getItem('eiq_messages') || '[]'),
+  save() {
+    localStorage.setItem('eiq_users', JSON.stringify(this.users));
+    localStorage.setItem('eiq_messages', JSON.stringify(this.messages));
+  }
+};
+
+let currentUser = JSON.parse(sessionStorage.getItem('eiq_session') || 'null');
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const page = document.getElementById('page-' + name);
+  if (page) { page.classList.add('active'); window.scrollTo(0, 0); }
+  const link = document.querySelector(`[data-page="${name}"]`);
+  if (link) link.classList.add('active');
+  if (name === 'admin' && (!currentUser || !currentUser.isAdmin)) { showPage('dashboard'); return; }
+  if (name === 'dashboard') populateDashboard();
+  if (name === 'admin') populateAdmin();
+  const hiddenWhenLoggedIn = ['login','signup'];
+  const hiddenWhenLoggedOut = ['dashboard','admin'];
+  return false;
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// NAV scroll effect
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+});
+
+// ===== THEME =====
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-toggle').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('eiq_theme', isDark ? 'light' : 'dark');
+}
+const savedTheme = localStorage.getItem('eiq_theme');
+if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); document.getElementById('theme-toggle').textContent = savedTheme === 'dark' ? '☀️' : '🌙'; }
+
+// ===== TOAST =====
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ===== PASSWORD STRENGTH =====
+function checkStrength(val) {
+  const fill = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  if (!val) { fill.className = 'strength-fill'; label.textContent = ''; return; }
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  if (score <= 1) { fill.className = 'strength-fill strength-weak'; label.textContent = 'Weak'; }
+  else if (score <= 3) { fill.className = 'strength-fill strength-medium'; label.textContent = 'Medium'; }
+  else { fill.className = 'strength-fill strength-strong'; label.textContent = 'Strong'; }
+}
+
+// ===== SIMPLE HASH (for demo — in production use bcrypt on server) =====
+async function hashPassword(pwd) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pwd));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ===== SIGNUP =====
+async function handleSignup(e) {
+  e.preventDefault();
+  let valid = true;
+  const name = document.getElementById('s-name').value.trim();
+  const phone = document.getElementById('s-phone').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  const course = document.getElementById('s-course').value;
+  const pwd = document.getElementById('s-password').value;
+  const confirm = document.getElementById('s-confirm').value;
+
+  const showErr = (id, show) => {
+    const el = document.getElementById(id);
+    el.classList.toggle('show', show);
+    if (show) valid = false;
+  };
+
+  showErr('err-name', !name || name.length < 3);
+  showErr('err-phone', !/^[6-9]\d{9}$/.test(phone));
+  showErr('err-email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  showErr('err-course', !course);
+  showErr('err-password', pwd.length < 8);
+  showErr('err-confirm', pwd !== confirm);
+
+  if (!valid) return;
+
+  if (DB.users.find(u => u.email === email)) {
+    const el = document.getElementById('signup-error');
+    el.textContent = '❌ This email is already registered.'; el.classList.add('show');
+    return;
+  }
+
+  document.getElementById('signup-btn').classList.add('btn-loading');
+  document.getElementById('signup-btn').textContent = 'Creating Account...';
+
+  await new Promise(r => setTimeout(r, 800));
+  const hash = await hashPassword(pwd);
+  const user = { id: Date.now(), name, phone, email, course, hash, isAdmin: false, enrolledOn: new Date().toLocaleDateString('en-IN', {month:'long', year:'numeric'}) };
+  DB.users.push(user); DB.save();
+
+  document.getElementById('signup-btn').classList.remove('btn-loading');
+  document.getElementById('signup-btn').textContent = 'Create Account';
+  document.getElementById('signup-success').classList.add('show');
+  document.getElementById('signup-error').classList.remove('show');
+  document.getElementById('signupForm').reset();
+  showToast('🎉 Account created! Please login.', 'success');
+  setTimeout(() => showPage('login'), 1800);
+}
+
+// ===== LOGIN =====
+async function handleLogin(e) {
+  e.preventDefault();
+  let valid = true;
+  const identifier = document.getElementById('l-email').value.trim();
+  const pwd = document.getElementById('l-password').value;
+
+  const showErr = (id, show) => { document.getElementById(id).classList.toggle('show', show); if(show) valid = false; };
+  showErr('err-lemail', !identifier);
+  showErr('err-lpassword', !pwd);
+  if (!valid) return;
+
+  document.getElementById('login-btn').classList.add('btn-loading');
+  document.getElementById('login-btn').textContent = 'Logging in...';
+  await new Promise(r => setTimeout(r, 800));
+
+  const hash = await hashPassword(pwd);
+  const user = DB.users.find(u => (u.email === identifier || u.phone === identifier) && u.hash === hash);
+
+  document.getElementById('login-btn').classList.remove('btn-loading');
+  document.getElementById('login-btn').textContent = 'Login';
+
+  if (!user) {
+    document.getElementById('login-error').textContent = '❌ Invalid credentials. Please try again.';
+    document.getElementById('login-error').classList.add('show');
+    return;
+  }
+
+  sessionStorage.setItem('eiq_session', JSON.stringify(user));
+  currentUser = user;
+  updateNavForAuth();
+  document.getElementById('loginForm').reset();
+  document.getElementById('login-error').classList.remove('show');
+  showToast(`✅ Welcome back, ${user.name.split(' ')[0]}!`, 'success');
+  showPage('dashboard');
+}
+
+function demoLogin() {
+  // Create demo admin if doesn't exist
+  let admin = DB.users.find(u => u.email === 'admin@elevateiq.in');
+  if (!admin) {
+    admin = { id: 1, name: 'Admin User', phone: '9876500000', email: 'admin@elevateiq.in', course: 'UPSC CSE', hash: '', isAdmin: true, enrolledOn: 'January 2024' };
+    DB.users.push(admin); DB.save();
+  }
+  sessionStorage.setItem('eiq_session', JSON.stringify(admin));
+  currentUser = admin;
+  updateNavForAuth();
+  showToast('✅ Demo Admin Login Successful!', 'success');
+  showPage('dashboard');
+}
+
+function logout() {
+  currentUser = null;
+  sessionStorage.removeItem('eiq_session');
+  updateNavForAuth();
+  showToast('👋 Logged out successfully.', 'success');
+  showPage('home');
+}
+
+function updateNavForAuth() {
+  const loggedIn = !!currentUser;
+  document.getElementById('nav-login').style.display = loggedIn ? 'none' : '';
+  document.getElementById('nav-signup').style.display = loggedIn ? 'none' : '';
+  document.getElementById('nav-dashboard').style.display = loggedIn ? '' : 'none';
+  document.getElementById('nav-logout').style.display = loggedIn ? '' : 'none';
+  document.getElementById('mob-login').style.display = loggedIn ? 'none' : '';
+  document.getElementById('mob-signup').style.display = loggedIn ? 'none' : '';
+  document.getElementById('mob-dash').style.display = loggedIn ? '' : 'none';
+  document.getElementById('mob-logout').style.display = loggedIn ? '' : 'none';
+}
+
+// ===== CONTACT =====
+function handleContact(e) {
+  e.preventDefault();
+  let valid = true;
+  const name = document.getElementById('c-name').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  const msg = document.getElementById('c-message').value.trim();
+
+  const showErr = (id, show) => { document.getElementById(id).classList.toggle('show', show); if(show) valid = false; };
+  showErr('err-cname', !name);
+  showErr('err-cemail', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  showErr('err-cmsg', !msg);
+  if (!valid) return;
+
+  document.getElementById('contact-btn').textContent = 'Sending...';
+  setTimeout(() => {
+    const message = { id: Date.now(), name, email, phone: document.getElementById('c-phone').value, subject: document.getElementById('c-subject').value, message: msg, time: new Date().toLocaleDateString() };
+    DB.messages.push(message); DB.save();
+    document.getElementById('contact-success').classList.add('show');
+    document.getElementById('contactForm').reset();
+    document.getElementById('contact-btn').textContent = '📤 Send Message';
+    showToast('✅ Message sent successfully!', 'success');
+  }, 800);
+}
+
+function showForgot() {
+  showToast('📧 A password reset link would be sent to your email in production.', 'success');
+}
+
+// ===== DASHBOARD =====
+const courseNames = { banking:'Banking Exams (IBPS/SBI)', ssc:'SSC Exams (CGL/CHSL)', railway:'Railway Exams (NTPC/GD)', defence:'Defence Exams (NDA/CDS)', teaching:'Teaching Exams (CTET/TET)', psc:'State PSC', upsc:'UPSC CSE', judiciary:'Law & Judiciary' };
+function populateDashboard() {
+  if (!currentUser) return;
+  const u = currentUser;
+  const firstName = u.name.split(' ')[0];
+  document.getElementById('dash-name').textContent = firstName;
+  document.getElementById('dash-course-info').textContent = 'Enrolled in: ' + (courseNames[u.course] || u.course);
+  document.getElementById('dash-avatar').textContent = firstName[0].toUpperCase();
+  document.getElementById('profile-name').textContent = u.name;
+  document.getElementById('profile-email').textContent = u.email;
+  document.getElementById('pf-email').textContent = u.email;
+  document.getElementById('pf-phone').textContent = u.phone;
+  document.getElementById('pf-course').textContent = courseNames[u.course] || u.course;
+  document.getElementById('pf-date').textContent = u.enrolledOn || 'N/A';
+  document.getElementById('admin-panel-btn').style.display = u.isAdmin ? '' : 'none';
+}
+
+// ===== ADMIN PANEL =====
+function populateAdmin() {
+  // Students
+  const tbody = document.getElementById('students-tbody');
+  tbody.innerHTML = DB.users.map((u, i) => `<tr><td>${i+1}</td><td>${u.name}</td><td>${u.email}</td><td>${u.phone}</td><td>${courseNames[u.course]||u.course||'N/A'}</td><td><span class="badge badge-active">Active</span></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:2rem;">No students yet</td></tr>';
+  // Messages
+  const mtbody = document.getElementById('messages-tbody');
+  mtbody.innerHTML = DB.messages.map((m, i) => `<tr><td>${i+1}</td><td>${m.name}</td><td>${m.email}</td><td>${m.subject}</td><td>${m.message.substring(0,60)}...</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text2);padding:2rem;">No messages yet</td></tr>';
+  // Courses admin
+  const courseData = [
+    { name:'Banking Exams', students: DB.users.filter(u=>u.course==='banking').length, icon:'🏦', fee:'₹18,000' },
+    { name:'SSC Exams', students: DB.users.filter(u=>u.course==='ssc').length, icon:'🏛️', fee:'₹15,000' },
+    { name:'Railway Exams', students: DB.users.filter(u=>u.course==='railway').length, icon:'🚂', fee:'₹12,000' },
+    { name:'Defence Exams', students: DB.users.filter(u=>u.course==='defence').length, icon:'🏅', fee:'₹14,000' },
+    { name:'Teaching Exams', students: DB.users.filter(u=>u.course==='teaching').length, icon:'🏫', fee:'₹10,000' },
+    { name:'State PSC', students: DB.users.filter(u=>u.course==='psc').length, icon:'🌐', fee:'₹22,000' },
+  ];
+  document.getElementById('admin-courses').innerHTML = courseData.map(c => `<div class="course-card"><div class="course-icon">${c.icon}</div><h3>${c.name}</h3><p>${c.students} student(s) enrolled</p><div class="course-meta"><span class="course-tag tag-fee">${c.fee}</span></div></div>`).join('');
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.admin-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.admin-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).style.display = '';
+  btn.classList.add('active');
+}
+
+// ===== INIT =====
+if (currentUser) updateNavForAuth();
+</script>
+</body>
+</html>
